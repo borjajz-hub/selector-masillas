@@ -117,16 +117,50 @@ details li span{color:var(--muted)}
 .norm{padding:16px 18px}
 .norm ul{margin:6px 0 0;padding-left:18px}
 @media (prefers-reduced-motion:no-preference){.top{transition:border-color .2s}}
+/* Inicio con tres secciones; cada sección cambia el color de acento */
+[hidden]{display:none!important}
+body[data-sec="aparejos"]{--accent:#4f6d86;--accent-soft:#e2e9ef}
+body[data-sec="imprimaciones"]{--accent:#a4473a;--accent-soft:#f6e2de}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body[data-sec="aparejos"]{--accent:#8fb0cb;--accent-ink:#10161b;--accent-soft:#1f2b35}:root:not([data-theme="light"]) body[data-sec="imprimaciones"]{--accent:#e39586;--accent-ink:#1d0f0c;--accent-soft:#3a2420}}
+:root[data-theme="dark"] body[data-sec="aparejos"]{--accent:#8fb0cb;--accent-ink:#10161b;--accent-soft:#1f2b35}
+:root[data-theme="dark"] body[data-sec="imprimaciones"]{--accent:#e39586;--accent-ink:#1d0f0c;--accent-soft:#3a2420}
+a.back{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-family:var(--display);font-weight:600;font-size:18px;text-decoration:none}
+a.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.home{max-width:1280px;margin:0 auto;padding:12px 24px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+@media (max-width:900px){.home{padding:12px 16px 32px}}
+.sec{display:block;padding:22px 22px 20px;border-left:6px solid var(--c);text-decoration:none;color:inherit}
+.sec:hover{border-color:var(--c)}
+.sec:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.sec h2{font-family:var(--display);font-size:38px;line-height:1.05;margin:0 0 6px;font-weight:700}
+.sec p{margin:0 0 10px;color:var(--muted)}
+.sec .go{font-family:var(--display);font-weight:600;font-size:18px;color:var(--c)}
+.wide{grid-column:1/-1}
+.tbl .pill{white-space:nowrap}
+.calc select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit}
 </style>
 </head>
 <body>
 <header>
-  <h1>Selector de masillas</h1>
-  <p>Responde a las preguntas sobre la reparación y la recomendación se actualiza sola. Los datos salen de las fichas técnicas (TDS) de Roberlo, SINNEK y 3B; antes de aplicar, revisa siempre la ficha de seguridad y la etiqueta del envase.</p>
+  <a class="back" href="#" id="back" hidden>← Inicio</a>
+  <h1 id="ttl">Masillas, aparejos e imprimaciones</h1>
+  <p id="sub">Elige qué vas a preparar. Cada selector responde con los datos de las fichas técnicas (TDS) de los productos; antes de aplicar, revisa siempre la ficha de seguridad y la etiqueta del envase.</p>
 </header>
-<main>
+<div class="home" id="v-home">
+  <a class="panel sec" href="#masillas" style="--c:#d9771b"><h2>Masillas</h2><p>Qué masilla usar según el soporte, el daño y la temperatura. Fichas de Roberlo, SINNEK y 3B.</p><span class="go">Abrir →</span></a>
+  <a class="panel sec" href="#aparejos" style="--c:#4f6d86"><h2>Aparejos</h2><p>Preparación, tono VG, mezcla, catalizador y secado del aparejo del taller: PPG Value-Pro SpeedPrimer blanco y gris.</p><span class="go">Abrir →</span></a>
+  <a class="panel sec" href="#imprimaciones" style="--c:#a4473a"><h2>Imprimaciones</h2><p>Fondo epoxi C-POX Primer FA del taller: soportes, mezcla, dilución y secado. La de plásticos, pendiente de ficha.</p><span class="go">Abrir →</span></a>
+</div>
+<main id="v-masillas" hidden>
 <form class="panel" id="f" autocomplete="off"></form>
 <section class="results" id="out" aria-live="polite"></section>
+</main>
+<main id="v-aparejos" hidden>
+<form class="panel" id="fa" autocomplete="off"></form>
+<section class="results" id="oa" aria-live="polite"></section>
+</main>
+<main id="v-imprimaciones" hidden>
+<form class="panel" id="fi" autocomplete="off"></form>
+<section class="results" id="oi" aria-live="polite"></section>
 </main>
 
 <script>
@@ -367,6 +401,214 @@ f.addEventListener("change",()=>{pick=null;render()});
 f.addEventListener("submit",e=>e.preventDefault());
 render();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+</script>
+<script>
+{
+/* ---------- Aparejo: PPG Value-Pro SpeedPrimer VP330-1710/1715/1717 (TDS julio 2023) ---------- */
+const HARD={
+ "3729":{n:"Rápido",r:"hasta 20 ºC",aire:"1,5 h",horno:"15'"},
+ "3730":{n:"Standard",r:"18-25 ºC",aire:"2,5 h",horno:"20'"},
+ "3731":{n:"Lento",r:"25-35 ºC",aire:"3 h",horno:"30'"}
+};
+const THIN={"2220":"rápido (15-25 ºC)","2230":"standard (20-30 ºC)","2240":"lento (25-35 ºC)"};
+const TALLER=["VP330-1710","VP330-1715","VP315-3730"]; // pedido Cañizares 26103184
+const VG={
+ "1":{t:"VG1",mix:[["VP330-1710 blanco",100]]},
+ "3":{t:"VG3",mix:[["VP330-1710 blanco",75],["VP330-1715 gris",25]]},
+ "5":{t:"VG5",mix:[["VP330-1715 gris",100]]},
+ "6":{t:"VG6",mix:[["VP330-1715 gris",30],["VP330-1717 gris oscuro",70]]},
+ "7":{t:"VG7",mix:[["VP330-1717 gris oscuro",100]]}
+};
+const AQ=[
+ {k:"zona",t:"¿Qué queda en la zona que vas a aparejar?",h:"Marca todo lo que haya al descubierto después de preparar la zona.",multi:true,o:[["masilla","Masilla lijada"],["vieja","Pintura vieja u original"],["acero","Acero desnudo (puntos pequeños)"],["aceroG","Acero desnudo (zona grande)"],["alu","Aluminio u otro metal desnudo"],["plas","Plástico"]],d:["masilla","vieja"]},
+ {k:"vg",t:"¿Qué gris de fondo (VG) pide el color?",h:"Lo indica la fórmula del color de acabado. Con el blanco y el gris del taller salen VG1, VG3 y VG5.",o:[["1","VG1"],["3","VG3"],["5","VG5"],["6","VG6"],["7","VG7"],["x","No lo sé"]],d:"x"},
+ {k:"temp",t:"¿A qué temperatura está el taller o la pieza?",o:[["lt15","Menos de 15 ºC"],["f","15-18 ºC"],["n","18-25 ºC"],["c","25-35 ºC"]],d:"n"},
+ {k:"bq",t:"¿Qué boquilla lleva la pistola?",h:"La ficha pide pistola HVLP o compliant.",o:[["ok","1,6-1,9 mm"],["peq","1,5 mm o menos"],["gde","2,0 mm o más"]],d:"ok"},
+ {k:"sec",t:"¿Cómo vas a secar?",o:[["aire","Al aire"],["ir","Con infrarrojos"],["horno","En horno a 60 ºC"]],d:"aire"}
+];
+const fa=document.getElementById("fa"),oa=document.getElementById("oa");
+fa.innerHTML=AQ.map((q,i)=>`<fieldset><legend><span class="n">${String(i+1).padStart(2,"0")}</span>${q.t}</legend>${q.h?`<p class="hint">${q.h}</p>`:""}<div class="chips">${q.o.map(([v,l])=>{const id=`a-${q.k}-${v}`;const chk=q.multi?q.d.includes(v):q.d===v;return `<input type="${q.multi?"checkbox":"radio"}" name="a-${q.k}" id="${id}" value="${v}" ${chk?"checked":""}><label for="${id}">${l}</label>`}).join("")}</div></fieldset>`).join("");
+function st(){const s={};AQ.forEach(q=>{if(q.multi)s[q.k]=[...fa.querySelectorAll(`input[name=a-${q.k}]:checked`)].map(x=>x.value);else s[q.k]=(fa.querySelector(`input[name=a-${q.k}]:checked`)||{}).value});return s}
+const tal=c=>TALLER.includes(c)?`<span class="pill ok">En taller</span>`:`<span class="pill warn">No en taller</span>`;
+const num=x=>x.toLocaleString("es-ES",{maximumFractionDigits:1});
+
+function renderA(){
+  const s=st(),z=s.zona||[];
+  const why=[],neg=[],prep=[],ban=[];
+  // endurecedor y diluyente según la temperatura (rangos de la ficha)
+  const hk=s.temp==="c"?"3731":s.temp==="n"?"3730":"3729";
+  const tk=s.temp==="c"?["2240","2230"]:s.temp==="n"?["2220","2230"]:["2220"];
+  const H=HARD[hk];
+  if(s.temp==="lt15")ban.push(`<b>La ficha no da datos por debajo de 15 ºC.</b> El endurecedor rápido VP315-3729 es para «hasta 20 ºC» y el diluyente rápido empieza en 15 ºC. Calienta la zona de trabajo o la pieza antes de aparejar.`);
+  if(hk!=="3730")neg.push(`Para ${s.temp==="c"?"25-35 ºC":"menos de 18 ºC"} la ficha indica el endurecedor ${H.n.toLowerCase()} VP315-${hk}; en el pedido del taller solo viene el standard VP315-3730 (18-25 ºC).`);
+  else why.push("Temperatura dentro del rango del endurecedor standard VP315-3730, que es el que tiene el taller.");
+  // soporte
+  if(!z.length)ban.push("Marca al menos qué queda en la zona que vas a aparejar.");
+  if(z.includes("masilla")){why.push("Admite masilla de poliéster lijada.");prep.push("Masilla: lijar a máquina terminando en <b>P180</b>.")}
+  if(z.includes("vieja")){why.push("Admite pintura vieja lijada.");prep.push("Pintura vieja: lijar a máquina con <b>P240-P320</b>.")}
+  if(z.includes("acero")||z.includes("aceroG"))prep.push("Acero desnudo: lijar a máquina con <b>P120-P180</b>.");
+  if(z.includes("acero")){why.push("La ficha admite el aparejo sobre zonas pequeñas de acero desnudo.");neg.push("Para el mejor resultado sobre acero desnudo, la ficha recomienda las toallitas de adherencia SPP3006, que no vienen en el pedido del taller.")}
+  if(z.includes("aceroG")){neg.push("La ficha solo admite acero desnudo en zonas pequeñas.");ban.push("<b>Zona grande de acero desnudo:</b> la ficha solo admite el aparejo directo sobre zonas pequeñas. Imprima antes el metal.")}
+  if(z.includes("alu")){neg.push("Aluminio y otros metales desnudos: la ficha pide imprimarlos siempre con imprimación fosfatante (etch primer).");ban.push("<b>Aluminio u otro metal desnudo:</b> la ficha exige imprimación fosfatante antes del aparejo. La imprimación del taller, C-POX Primer FA, es epoxi con fosfato de zinc, no fosfatante: su ficha la indica sobre aluminio y admite acrílicos encima, pero la ficha PPG pide fosfatante. Conviene confirmarlo con el proveedor.")}
+  if(z.includes("plas")){neg.push("La ficha del SpeedPrimer no habla de plásticos.");ban.push("<b>Plástico:</b> la ficha del SpeedPrimer no lo contempla. En el pedido vienen la 3B Imprimación para plásticos y el aditivo flexibilizante P100-2020, pero faltan sus fichas para dar el proceso.")}
+  if(s.bq!=="ok")neg.push(`La ficha pide boquilla de 1,6-1,9 mm; la tuya es ${s.bq==="peq"?"más pequeña":"más grande"}.`);
+  else why.push("Boquilla dentro de lo que pide la ficha (1,6-1,9 mm).");
+  // tono
+  const vg=VG[s.vg];
+  if(vg&&vg.mix.some(m=>m[0].includes("1717")))neg.push(`${vg.t} lleva gris oscuro VP330-1717, que no está en el pedido del taller.`);
+  // secado
+  const sec=s.sec==="horno"?{v:H.horno,s:"en horno a 60 ºC (metal)"}:s.sec==="ir"?{v:"10-20'",s:"IR tras 5' de oreo, lámpara a 70-100 cm"}:{v:H.aire,s:"al aire a 20 ºC"};
+  if(s.sec==="horno")neg.push("El taller no tiene horno de secado.");
+
+  let h=ban.map(b=>`<div class="banner warn"><div>${b}</div></div>`).join("");
+  const pills=[`<span class="pill ok">Ficha PPG VP330-1710/1715/1717 · julio 2023</span>`];
+  if(vg)vg.mix.forEach(m=>pills.push(`<span class="pill">${m[0]}</span>`));
+  h+=`<article class="panel top">
+   <div class="eyebrow">Aparejo del taller</div>
+   <h2>Value-Pro SpeedPrimer<small>${vg?vg.t+" · ":""}PPG</small></h2>
+   <p class="fam">Aparejo acrílico 2K de alto espesor y alto contenido en sólidos. Seca rápido, rellena mucho y descuelga poco: sirve para reparaciones puntuales y de pieza completa.</p>
+   <div>${pills.join("")}</div>
+   <ul class="why">${why.map(w=>`<li>${w}</li>`).join("")}${neg.map(w=>`<li class="neg">${w}</li>`).join("")}</ul>
+   <div class="stats">
+    <div class="stat"><div class="k">Mezcla</div><div class="v">4 : 1 : ½-1</div><div class="s">en volumen · 100 : 15 : 13,5 en peso</div></div>
+    <div class="stat"><div class="k">Vida de la mezcla</div><div class="v">30-40'</div><div class="s">a 20 ºC</div></div>
+    <div class="stat"><div class="k">Viscosidad</div><div class="v">32-38 s</div><div class="s">copa DIN 4 a 20 ºC</div></div>
+    <div class="stat"><div class="k">Lijar a las</div><div class="v">${sec.v}</div><div class="s">${sec.s}${s.sec==="ir"?"":` · VP315-${hk}`}</div></div>
+   </div>
+   <div class="calc"><label for="ag">Aparejo que vas a preparar</label><input id="ag" type="number" min="1" step="1" value="200" inputmode="numeric"><select id="au" aria-label="Unidad"><option value="g">g (peso)</option><option value="ml">ml (volumen)</option></select><span aria-hidden="true">→</span><span>Endurecedor: <output id="ah"></output> · Diluyente: <output id="ad"></output></span></div>
+   <p class="hint" id="avg" style="margin-top:8px"></p>
+   <h3>Endurecedor y diluyente según la temperatura</h3>
+   <div class="tbl"><table><thead><tr><th>Endurecedor</th><th>Rango</th><th>Al aire 20 ºC</th><th>Horno 60 ºC</th><th></th></tr></thead><tbody>${Object.entries(HARD).map(([k,v])=>`<tr><td class="${k===hk?"hl":""}">VP315-${k} ${v.n}</td><td class="${k===hk?"hl":""}">${v.r}</td><td class="${k===hk?"hl":""}">${v.aire}</td><td class="${k===hk?"hl":""}">${v.horno}</td><td>${tal("VP315-"+k)}</td></tr>`).join("")}</tbody></table></div>
+   <p class="hint">Diluyente para esta temperatura: ${tk.map(k=>`VP830-${k} ${THIN[k]}`).join(" o ")}. Ningún diluyente Value-Pro MS viene en el pedido del taller.</p>
+   <h3>Proceso</h3><ol class="steps">
+    <li>Desengrasar bien la superficie.</li>
+    ${prep.map(p=>`<li>${p}</li>`).join("")}
+    <li>Volver a desengrasar después de lijar.</li>
+    ${z.some(x=>["aceroG","alu","plas"].includes(x))?"<li>Imprimar las zonas que lo necesitan (ver los avisos de arriba) antes de aparejar.</li>":""}
+    <li>Mezclar ${vg?`el ${vg.t} (${vg.mix.map(m=>m[1]===100?m[0]:m[1]+" de "+m[0]).join(" + ")}, en peso)`:"el aparejo"} con endurecedor VP315-${hk} y diluyente: <b>4 : 1 : ½-1 en volumen</b> o <b>100 : 15 : 13,5 en peso</b>. Comprobar 32-38 s en copa DIN 4.</li>
+    <li>Pistola HVLP o compliant con boquilla de <b>1,6-1,9 mm</b>. La presión, la que indique el fabricante de la pistola.</li>
+    <li>Aplicar <b>3 manos</b> para 170-200 µm en seco. La ficha recomienda que la primera sea ligera, para aislar.</li>
+    <li>Entre manos, esperar a que quede totalmente mate: normalmente 3-5' a 20 ºC.</li>
+    <li>${s.sec==="ir"?"Infrarrojos: dejar orear 5', y luego 10-20' con la lámpara a 70-100 cm, según el equipo.":s.sec==="horno"?`Horno a 60 ºC: ${H.horno} con VP315-${hk}.`:`Secado al aire a 20 ºC: ${H.aire} con VP315-${hk}.`}</li>
+    <li><b>Lijarlo siempre antes de pintar encima</b>, en seco (a máquina o a mano) o al agua. El grano lo marca la ficha del producto que vaya encima. Criterio del taller, no de la ficha: no empezar con P220, como mínimo con P320.</li>
+    <li>Limpiar el equipo en cuanto termines, con diluyente Value-Pro u otro disolvente adecuado.</li>
+   </ol>
+  </article>
+  <section class="panel norm"><h3 style="margin-top:0">Normativa y seguridad</h3><ul>
+   <li>COV de la mezcla lista para usar: <b>máximo 540 g/l</b>. El límite de la UE para su categoría (IIB.c, Directiva 2004/42/CE, RD 227/2006) es de 540 g/l: cumple.</li>
+   <li>Solo para uso profesional. Consulta la ficha de seguridad (SDS) antes de usarlo y gestiona los residuos según la normativa.</li>
+   <li>Buena práctica de taller, no sacada de la TDS: lleva isocianatos en el endurecedor, así que aplica en cabina con máscara adecuada y guantes de nitrilo.</li></ul></section>
+  <p class="foot">Fuente: ficha técnica PPG Value-Pro SpeedPrimer VP330-1710/1715/1717 (julio 2023). En el taller (pedido Cañizares Piñero 26103184): VP330-1710 blanco 2 L, VP330-1715 gris 2 L y endurecedor standard VP315-3730 0,5 L.</p>`;
+  oa.innerHTML=h;
+  const ag=document.getElementById("ag"),au=document.getElementById("au");
+  const upd=()=>{const m=parseFloat(ag.value)||0,u=au.value;
+    if(u==="g"){document.getElementById("ah").textContent=num(m*.15)+" g";document.getElementById("ad").textContent=num(m*.135)+" g"}
+    else{document.getElementById("ah").textContent=num(m/4)+" ml";document.getElementById("ad").textContent=num(m/8)+"-"+num(m/4)+" ml"}
+    document.getElementById("avg").textContent=vg&&vg.mix.length>1?`Para ${vg.t}, de esos ${num(m)} ${u}: ${vg.mix.map(x=>num(m*x[1]/100)+" "+u+" de "+x[0]).join(" y ")}${u==="ml"?" (la ficha da la proporción en peso; en volumen es aproximado)":""}.`:""};
+  ag.addEventListener("input",upd);au.addEventListener("change",upd);upd();
+}
+fa.addEventListener("change",renderA);
+fa.addEventListener("submit",e=>e.preventDefault());
+renderA();
+
+/* ---------- Navegación por secciones ---------- */
+const HEAD={
+ "":["Masillas, aparejos e imprimaciones",document.getElementById("sub").textContent],
+ masillas:["Selector de masillas","Responde a las preguntas sobre la reparación y la recomendación se actualiza sola. Los datos salen de las fichas técnicas (TDS) de Roberlo, SINNEK y 3B; antes de aplicar, revisa siempre la ficha de seguridad y la etiqueta del envase."],
+ aparejos:["Selector de aparejos","Responde a las preguntas y el proceso se actualiza solo. Los datos salen de la ficha técnica del aparejo del taller, PPG Value-Pro SpeedPrimer; antes de aplicar, revisa la ficha de seguridad y la etiqueta."],
+ imprimaciones:["Selector de imprimaciones","Responde a las preguntas y el proceso se actualiza solo. Los datos salen de la ficha técnica de la imprimación del taller, CIN C-POX Primer FA; antes de aplicar, revisa la ficha de seguridad y la etiqueta."]
+};
+function show(){
+  let k=location.hash.slice(1);if(!(k in HEAD))k="";
+  document.getElementById("v-home").hidden=k!=="";
+  ["masillas","aparejos","imprimaciones"].forEach(v=>document.getElementById("v-"+v).hidden=v!==k);
+  document.getElementById("back").hidden=k==="";
+  document.getElementById("ttl").textContent=HEAD[k][0];
+  const sub=document.getElementById("sub");sub.textContent=HEAD[k][1];sub.hidden=!HEAD[k][1];
+  document.body.dataset.sec=k||"home";
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",show);
+show();
+}
+</script>
+<script>
+{
+/* ---------- Imprimación: CIN C-POX Primer FA 7K-587 + 7K-588 (ficha técnica rev. septiembre 2023) ---------- */
+const IQ=[
+ {k:"sup",t:"¿Sobre qué vas a imprimar?",h:"Marca todo lo que haya en la zona.",multi:true,o:[["acero","Acero"],["galv","Galvanizado"],["alu","Aluminio o aleación ligera"],["inox","Inoxidable o cobre"],["plas","Plástico"],["pol","Poliéster / fibra"]],d:["alu"]},
+ {k:"temp",t:"¿A qué temperatura está el taller o la pieza?",o:[["lt10","Menos de 10 ºC"],["ok","10-45 ºC"]],d:"ok"},
+ {k:"hr",t:"¿Cómo está la humedad?",h:"La ficha pide también que el soporte esté al menos 3 ºC por encima del punto de rocío.",o:[["ok","Menos del 85 %"],["alta","85 % o más"]],d:"ok"},
+ {k:"met",t:"¿Cómo la vas a aplicar?",o:[["conv","Pistola convencional"],["airless","Pistola airless"],["broc","Brocha o rodillo"]],d:"conv"},
+ {k:"enc",t:"¿Qué va a ir encima?",o:[["ap","Aparejo acrílico 2K (SpeedPrimer)"],["pint","Pintura acrílica 2K directa"],["mas","Masilla de poliéster"]],d:"ap"}
+];
+const MET={conv:{b:"1,39-1,77 mm (0,055-0,070\")",p:"aire 3,5-5,3 kg/cm² · pintura 0,7-1,7 kg/cm²",dil:[5,10]},airless:{b:"0,38-0,48 mm (0,015-0,019\")",p:"150-170 kg/cm²",dil:[0,5]},broc:{b:"—",p:"—",dil:[0,5]}};
+const fi=document.getElementById("fi"),oi=document.getElementById("oi");
+fi.innerHTML=IQ.map((q,i)=>`<fieldset><legend><span class="n">${String(i+1).padStart(2,"0")}</span>${q.t}</legend>${q.h?`<p class="hint">${q.h}</p>`:""}<div class="chips">${q.o.map(([v,l])=>{const id=`i-${q.k}-${v}`;const chk=q.multi?q.d.includes(v):q.d===v;return `<input type="${q.multi?"checkbox":"radio"}" name="i-${q.k}" id="${id}" value="${v}" ${chk?"checked":""}><label for="${id}">${l}</label>`}).join("")}</div></fieldset>`).join("");
+function sti(){const s={};IQ.forEach(q=>{if(q.multi)s[q.k]=[...fi.querySelectorAll(`input[name=i-${q.k}]:checked`)].map(x=>x.value);else s[q.k]=(fi.querySelector(`input[name=i-${q.k}]:checked`)||{}).value});return s}
+const num=x=>x.toLocaleString("es-ES",{maximumFractionDigits:1});
+function renderI(){
+  const s=sti(),z=s.sup||[],M=MET[s.met];
+  const why=[],neg=[],ban=[],prep=[];
+  if(!z.length)ban.push("Marca al menos sobre qué vas a imprimar.");
+  if(z.includes("galv"))why.push("La ficha destaca su excelente adherencia sobre galvanizado.");
+  if(z.includes("alu"))why.push("La ficha destaca su excelente adherencia sobre aluminio y aleaciones ligeras.");
+  if(z.includes("inox"))why.push("La ficha destaca su excelente adherencia sobre inoxidable y cobre.");
+  if(z.includes("plas")||z.includes("pol"))why.push("La ficha la indica como imprimación de adherencia sobre plástico y poliéster.");
+  if(z.some(x=>x!=="acero"))prep.push("Superficies no férreas: desengrasar.");
+  if(z.includes("acero")){prep.push("Acero: la ficha pide <b>chorrear</b> al grado Sa 2½ (ISO 8501-1), con perfil de rugosidad de 20-30 µm, quitar el polvo y el abrasivo, y desengrasar antes de chorrear.");ban.push("<b>Acero:</b> la ficha pide chorreado Sa 2½ y no habla de lijado. Si en el taller solo se lija, no se cumple la preparación de la ficha.")}
+  if(s.temp==="lt10")ban.push("<b>Por debajo de 10 ºC no se puede aplicar:</b> la ficha pide entre 10 y 45 ºC. Calienta la zona o la pieza.");
+  else why.push("Temperatura dentro del rango de la ficha (10-45 ºC).");
+  if(s.hr==="alta")ban.push("<b>Humedad demasiado alta:</b> la ficha pide humedad relativa por debajo del 85 %.");
+  if(s.enc==="ap"){why.push("La ficha admite encima pinturas acrílicas y de poliuretano.");if(z.some(x=>["alu","galv","inox"].includes(x)))neg.push("Ojo: sobre aluminio u otro metal no férreo, la ficha del SpeedPrimer pide una imprimación fosfatante (etch primer), y la C-POX es epoxi con fosfato de zinc. Las dos fichas no lo aclaran: conviene confirmarlo con el proveedor.")}
+  if(s.enc==="pint")why.push("La ficha admite encima pinturas acrílicas y de poliuretano.");
+  if(s.enc==="mas")neg.push("La ficha no menciona la masilla de poliéster entre lo que puede ir encima (solo acrílicas, clorocaucho, epoxis y poliuretanos).");
+  neg.push("El diluyente de la ficha, 7Q-100 C-Pox Thinner, no viene en el pedido del taller.");
+  let h=ban.map(b=>`<div class="banner warn"><div>${b}</div></div>`).join("");
+  h+=`<article class="panel top">
+   <div class="eyebrow">Imprimación del taller</div>
+   <h2>C-POX Primer FA<small>7K-587 + 7K-588 · CIN</small></h2>
+   <p class="fam">Fondo de adherencia epoxi con fosfato de zinc, mate. Pensado para metales férreos y no férreos y para plástico y poliéster expuestos a ambientes agresivos. Duro y resistente a la abrasión.</p>
+   <div><span class="pill ok">Ficha CIN · rev. septiembre 2023</span><span class="pill">Epoxi 2K</span><span class="pill">1 capa · 25-30 µm</span></div>
+   <ul class="why">${why.map(w=>`<li>${w}</li>`).join("")}${neg.map(w=>`<li class="neg">${w}</li>`).join("")}</ul>
+   <div class="stats">
+    <div class="stat"><div class="k">Mezcla</div><div class="v">4 : 1</div><div class="s">en volumen, resin 7K-587 : cure 7K-588</div></div>
+    <div class="stat"><div class="k">Vida de la mezcla</div><div class="v">8 h</div><div class="s">a 20 ºC</div></div>
+    <div class="stat"><div class="k">Repintar a las</div><div class="v">4 h</div><div class="s">mínimo, a 20 ºC y 30 µm</div></div>
+    <div class="stat"><div class="k">Dilución</div><div class="v">${M.dil[0]}-${M.dil[1]} %</div><div class="s">con 7Q-100 C-Pox Thinner</div></div>
+   </div>
+   <div class="calc"><label for="ir">Resin 7K-587 que vas a usar</label><input id="ir" type="number" min="1" step="1" value="100" inputmode="numeric"> ml <span aria-hidden="true">→</span><span>Cure 7K-588: <output id="ic"></output> · Diluyente: <output id="id"></output></span></div>
+   <h3>Secado a 20 ºC y 30 µm</h3>
+   <div class="tbl"><table><tbody><tr><td>Al tacto</td><td>2 h</td></tr><tr><td>En profundidad</td><td>4 h</td></tr><tr><td>Repintado</td><td>mínimo 4 h · máximo prolongado</td></tr></tbody></table></div>
+   <p class="hint">Los tiempos dependen de la temperatura del aire y del soporte y de la ventilación. Si pasa mucho tiempo antes de repintar, la ficha pide dar rugosidad a la capa.</p>
+   <h3>Proceso</h3><ol class="steps">
+    ${prep.map(p=>`<li>${p}</li>`).join("")}
+    <li>Añadir el cure 7K-588 al resin 7K-587 en proporción <b>4 : 1 en volumen</b> y homogeneizar durante <b>5 minutos</b>.</li>
+    <li>Diluir un <b>${M.dil[0]}-${M.dil[1]} %</b> con 7Q-100 C-Pox Thinner. La ficha advierte que otros diluyentes pueden afectar a la aplicación, al secado y a las prestaciones.</li>
+    ${s.met==="broc"?"<li>Aplicar con brocha o rodillo.</li>":`<li>${s.met==="conv"?"Pistola convencional":"Pistola airless"}: boquilla ${M.b}; presión ${M.p}.</li>`}
+    <li>Aplicar <b>1 capa de 25-30 µm</b> en seco. Rendimiento teórico: 15,3 m²/L a 30 µm.</li>
+    <li>Ventilar bien durante la aplicación y el secado, hasta que se vayan los disolventes.</li>
+    <li>Esperar como mínimo <b>4 h</b> a 20 ºC antes de aplicar la capa siguiente. Debe estar limpia, seca y sin contaminantes.</li>
+    <li>Limpiar el equipo con 7Q-100 C-Pox Thinner.</li>
+   </ol>
+  </article>
+  <section class="panel norm"><h3 style="margin-top:0">Normativa y seguridad</h3><ul>
+   <li>COV de la mezcla lista para usar: <b>máximo 500 g/l</b>. El límite de la UE para su categoría (A/j, Directiva 2004/42/CE) es de 500 g/l: cumple si se diluye con el diluyente que indica la ficha.</li>
+   <li>Guantes, gafas de protección y ropa adecuada; usar solo en lugares bien ventilados y no verter los residuos por el desagüe. Lee la etiqueta y la ficha de seguridad.</li>
+   <li>Almacenar entre 5 y 40 ºC en el envase original sin abrir: 24 meses. Al sol, como otros epoxis, puede volverse polvoriento y cambiar de color.</li></ul></section>
+  <section class="panel norm"><h3 style="margin-top:0">Otros productos de imprimación del taller</h3><ul>
+   <li><b>3B Imprimación para plásticos, 1 L</b> <span class="pill warn">Falta la ficha técnica</span><br><span class="hint">Solo hay la ficha de seguridad de la versión en spray (3B-4022), que no da datos de aplicación.</span></li>
+   <li><b>PPG P100-2020 aditivo flexibilizante para plásticos, 0,5 L</b> <span class="pill warn">Falta la ficha técnica</span></li></ul></section>
+  <p class="foot">Fuente: ficha técnica CIN C-POX Primer FA 7K-587 + 7K-588 (revisión septiembre 2023). En el taller (pedido Cañizares Piñero 26103184): V.C-POX Primer FA (A+B) 750 ml, que corresponde al envase de 0,6 L de resin + 0,15 L de cure.</p>`;
+  oi.innerHTML=h;
+  const ir=document.getElementById("ir");
+  const upd=()=>{const m=parseFloat(ir.value)||0;document.getElementById("ic").textContent=num(m/4)+" ml";const t=m*1.25;document.getElementById("id").textContent=M.dil[0]===M.dil[1]?"—":`${num(t*M.dil[0]/100)}-${num(t*M.dil[1]/100)} ml`};
+  ir.addEventListener("input",upd);upd();
+}
+fi.addEventListener("change",renderI);
+fi.addEventListener("submit",e=>e.preventDefault());
+renderI();
+}
 </script>
 </body>
 </html>

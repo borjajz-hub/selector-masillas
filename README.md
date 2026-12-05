@@ -1,6 +1,10 @@
 # Selector de masillas
 
-App web instalable (PWA) para elegir la masilla adecuada (Roberlo, SINNEK o 3B) según la marca, el soporte, el tipo de daño, el tamaño de la reparación, la temperatura, la exposición a agentes corrosivos y la imprimación.
+App web instalable (PWA) con pantalla de inicio para elegir masilla, aparejo o imprimación.
+
+- **Masillas:** elige la masilla adecuada (Roberlo, SINNEK o 3B) según la marca, el soporte, el tipo de daño, el tamaño de la reparación, la temperatura, la exposición a agentes corrosivos y la imprimación.
+- **Aparejos:** PPG Value-Pro SpeedPrimer VP330-1710 (blanco) y VP330-1715 (gris), con su ficha técnica de julio 2023: preparación, tono VG, mezcla, endurecedor y secado.
+- **Imprimaciones:** CIN C-POX Primer FA 7K-587 + 7K-588, con su ficha técnica de septiembre 2023. La 3B Imprimación para plásticos queda pendiente de ficha técnica.
 
 **Abrir / instalar:** https://borjajz-hub.github.io/selector-masillas/
 
