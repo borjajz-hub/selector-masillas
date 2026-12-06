@@ -4,7 +4,7 @@ App web instalable (PWA) con pantalla de inicio para elegir masilla, aparejo o i
 
 - **Masillas:** elige la masilla adecuada (Roberlo, SINNEK o 3B) según la marca, el soporte, el tipo de daño, el tamaño de la reparación, la temperatura, la exposición a agentes corrosivos y la imprimación.
 - **Aparejos:** PPG Value-Pro SpeedPrimer VP330-1710 (blanco) y VP330-1715 (gris), con su ficha técnica de julio 2023: preparación, tono VG, mezcla, endurecedor y secado.
-- **Imprimaciones:** CIN C-POX Primer FA 7K-587 + 7K-588, con su ficha técnica de septiembre 2023. La 3B Imprimación para plásticos queda pendiente de ficha técnica.
+- **Imprimaciones:** CIN C-POX Primer FA 7K-587 + 7K-588, con su ficha técnica de septiembre 2023. Las imprimaciones para plásticos quedan pendientes de ficha técnica.
 - **Calculadora:** proporción de mezcla (por ejemplo 5:3) en peso o en volumen y cantidad total en g, kg, ml o L; calcula cuánto pesar de producto, catalizador y diluyente, con densidades para convertir entre peso y volumen, y un conversor rápido de unidades.
 
 **Abrir / instalar:** https://borjajz-hub.github.io/selector-masillas/
