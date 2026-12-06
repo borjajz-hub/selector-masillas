@@ -194,8 +194,11 @@ td.num{text-align:right;white-space:nowrap}
 .sec:nth-child(4){animation-delay:.24s}
 @media (prefers-reduced-motion:no-preference){.ill .pan{animation:weigh 2.8s ease-in-out infinite;transform-box:view-box;transform-origin:60px 40px}}
 @keyframes weigh{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
-/* Portada: las capas de una reparación se apilan y aparece el título; a los 2 s pasa al inicio */
-.splash{position:fixed;inset:0;z-index:50;background:#1d2328;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;padding:32px 24px;text-align:center;cursor:pointer;transition:opacity .5s ease,visibility .5s}
+/* Portada: las capas de una reparación se apilan, aparece el título y se entra con «Continuar» */
+.splash{position:fixed;inset:0;z-index:50;background:#1d2328;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;padding:32px 24px;text-align:center;overflow-y:auto;transition:opacity .5s ease,visibility .5s}
+.splash .cont{margin-top:18px;min-height:48px;padding:10px 28px;border:0;border-radius:999px;background:#f08d33;color:#1a1208;font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:.02em;cursor:pointer;transition:transform .15s,background-color .15s}
+.splash .cont:hover{background:#f6a352}.splash .cont:active{transform:scale(.96)}
+.splash .cont:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .splash.out{opacity:0;visibility:hidden}
 .splash .stack{width:min(260px,70vw);display:flex;flex-direction:column-reverse;gap:4px}
 .splash .stack span{display:block;height:16px;border-radius:4px}
@@ -208,6 +211,7 @@ td.num{text-align:right;white-space:nowrap}
  .splash .stack span:nth-child(2){animation-delay:.15s}.splash .stack span:nth-child(3){animation-delay:.3s}.splash .stack span:nth-child(4){animation-delay:.45s}.splash .stack span:nth-child(5){animation-delay:.6s}
  .splash h1{animation:rise .5s .6s cubic-bezier(.2,.7,.2,1) both}
  .splash .tag,.splash .by{animation:fade .4s .8s ease both}
+ .splash .cont{animation:rise .5s 1s cubic-bezier(.2,.7,.2,1) both}
 }
 @keyframes lay{from{opacity:0;transform:translateY(-26px) scaleX(.8)}to{opacity:1;transform:none}}
 .credit{max-width:1280px;margin:0 auto;padding:0 24px 28px;color:var(--muted);font-size:13px}
@@ -221,6 +225,7 @@ td.num{text-align:right;white-space:nowrap}
   <h1>Capa a capa</h1>
   <p class="tag">Masillas, aparejos e imprimaciones del taller, según sus fichas técnicas</p>
   <p class="by">Hecha por <b>Borjajz</b> con ayuda de <b>Claude</b>, para mis alumnos y no tan alumnos</p>
+  <button type="button" class="cont" id="go">Continuar →</button>
 </div>
 <header>
   <a class="back" href="#" id="back" hidden>← Inicio</a>
@@ -822,7 +827,8 @@ calc();
 const sp=document.getElementById("splash");
 let seen=false;try{seen=sessionStorage.getItem("portada")==="1";sessionStorage.setItem("portada","1")}catch(e){}
 const hide=()=>{if(!sp.classList.contains("out")){sp.classList.add("out");setTimeout(()=>sp.hidden=true,600)}};
-if(seen){sp.hidden=true}else{setTimeout(hide,2000);sp.addEventListener("click",hide);document.addEventListener("keydown",hide,{once:true})}
+const go=document.getElementById("go");
+if(seen){sp.hidden=true}else{go.addEventListener("click",hide)}
 }
 </script>
 </body>
