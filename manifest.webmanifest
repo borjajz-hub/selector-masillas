@@ -1,6 +1,6 @@
 {
-  "name": "Selector de masillas",
-  "short_name": "Masillas",
+  "name": "Capa a capa",
+  "short_name": "Capa a capa",
   "description": "Elige masilla (Roberlo, SINNEK, 3B), aparejo (PPG SpeedPrimer) e imprimación (CIN C-POX Primer FA) según las fichas técnicas.",
   "lang": "es",
   "start_url": "./",

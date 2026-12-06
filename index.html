@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Selector de masillas</title>
+<title>Capa a capa</title>
 <meta name="theme-color" content="#1d2328">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Masillas">
+<meta name="apple-mobile-web-app-title" content="Capa a capa">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -194,13 +194,38 @@ td.num{text-align:right;white-space:nowrap}
 .sec:nth-child(4){animation-delay:.24s}
 @media (prefers-reduced-motion:no-preference){.ill .pan{animation:weigh 2.8s ease-in-out infinite;transform-box:view-box;transform-origin:60px 40px}}
 @keyframes weigh{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+/* Portada: las capas de una reparación se apilan y aparece el título; a los 2 s pasa al inicio */
+.splash{position:fixed;inset:0;z-index:50;background:#1d2328;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;padding:32px 24px;text-align:center;cursor:pointer;transition:opacity .5s ease,visibility .5s}
+.splash.out{opacity:0;visibility:hidden}
+.splash .stack{width:min(260px,70vw);display:flex;flex-direction:column-reverse;gap:4px}
+.splash .stack span{display:block;height:16px;border-radius:4px}
+.splash h1{font-family:var(--display);font-weight:700;font-size:clamp(52px,14vw,88px);line-height:1;margin:6px 0 0;letter-spacing:.01em}
+.splash .tag{font-size:17px;color:#c9d1d6;margin:0}
+.splash .by{font-size:14px;color:#9aa5ad;margin:10px 0 0;max-width:34ch}
+.splash .by b{color:#fff;font-weight:600}
+@media (prefers-reduced-motion:no-preference){
+ .splash .stack span{animation:lay .45s cubic-bezier(.2,.7,.2,1) both}
+ .splash .stack span:nth-child(2){animation-delay:.15s}.splash .stack span:nth-child(3){animation-delay:.3s}.splash .stack span:nth-child(4){animation-delay:.45s}.splash .stack span:nth-child(5){animation-delay:.6s}
+ .splash h1{animation:rise .5s .6s cubic-bezier(.2,.7,.2,1) both}
+ .splash .tag,.splash .by{animation:fade .4s .8s ease both}
+}
+@keyframes lay{from{opacity:0;transform:translateY(-26px) scaleX(.8)}to{opacity:1;transform:none}}
+.credit{max-width:1280px;margin:0 auto;padding:0 24px 28px;color:var(--muted);font-size:13px}
+.credit b{color:var(--ink);font-weight:600}
+@media (max-width:900px){.credit{padding:0 16px 24px}}
 </style>
 </head>
 <body>
+<div class="splash" id="splash" role="dialog" aria-label="Portada">
+  <div class="stack" aria-hidden="true"><span style="background:#8a949b"></span><span style="background:#a4473a"></span><span style="background:#d9771b"></span><span style="background:#4f6d86"></span><span style="background:#f3f5f6"></span></div>
+  <h1>Capa a capa</h1>
+  <p class="tag">Masillas, aparejos e imprimaciones del taller, según sus fichas técnicas</p>
+  <p class="by">Hecha por <b>Borjajz</b> con ayuda de <b>Claude</b>, para mis alumnos y no tan alumnos</p>
+</div>
 <header>
   <a class="back" href="#" id="back" hidden>← Inicio</a>
-  <h1 id="ttl">Masillas, aparejos e imprimaciones</h1>
-  <p id="sub">Elige qué vas a preparar. Cada selector responde con los datos de las fichas técnicas (TDS) de los productos; antes de aplicar, revisa siempre la ficha de seguridad y la etiqueta del envase.</p>
+  <h1 id="ttl">Capa a capa</h1>
+  <p id="sub">Masillas, aparejos e imprimaciones del taller. Elige qué vas a preparar: cada selector responde con los datos de las fichas técnicas (TDS) de los productos; antes de aplicar, revisa siempre la ficha de seguridad y la etiqueta del envase.</p>
   <div id="capas"><div class="layers" role="img" aria-label="Capas de una reparación: metal, imprimación, masilla, aparejo y pintura"><span style="flex:3;background:#8a949b"></span><span style="flex:1;background:#a4473a"></span><span style="flex:3;background:#d9771b"></span><span style="flex:2;background:#4f6d86"></span><span style="flex:2;background:#1d2328"></span></div><div class="legend"><span><i style="background:#8a949b"></i>Metal</span><span><i style="background:#a4473a"></i>Imprimación</span><span><i style="background:#d9771b"></i>Masilla</span><span><i style="background:#4f6d86"></i>Aparejo</span><span><i style="background:#1d2328;outline:1px solid #8a949b"></i>Pintura</span></div></div>
 </header>
 <div class="home" id="v-home">
@@ -248,6 +273,7 @@ td.num{text-align:right;white-space:nowrap}
 <section class="results" id="oc" aria-live="polite"></section>
 </main>
 
+<p class="credit">Hecha por <b>Borjajz</b> con ayuda de <b>Claude</b>, para mis alumnos y no tan alumnos.</p>
 <script>
 /* ---------- Datos de las TDS Roberlo ---------- */
 // sup: A acero · L aluminio · G galvanizado/electrozincado · P poliéster/fibra (SMC, UP-GFK) · O pintura OEM lijada · C cataforesis lijada · E fondo epoxi · F plástico flexible · R plástico rígido
@@ -598,7 +624,7 @@ renderA();
 
 /* ---------- Navegación por secciones ---------- */
 const HEAD={
- "":["Masillas, aparejos e imprimaciones",document.getElementById("sub").textContent],
+ "":["Capa a capa",document.getElementById("sub").textContent],
  masillas:["Selector de masillas","Responde a las preguntas sobre la reparación y la recomendación se actualiza sola. Los datos salen de las fichas técnicas (TDS) de Roberlo, SINNEK y 3B; antes de aplicar, revisa siempre la ficha de seguridad y la etiqueta del envase."],
  aparejos:["Selector de aparejos","Responde a las preguntas y el proceso se actualiza solo. Los datos salen de la ficha técnica del aparejo del taller, PPG Value-Pro SpeedPrimer; antes de aplicar, revisa la ficha de seguridad y la etiqueta."],
  calculadora:["Calculadora de mezcla","Escribe la proporción y cuánto quieres preparar: te dice cuánto pesar de cada componente. Para pasar de volumen a peso hacen falta las densidades de la ficha."],
@@ -789,6 +815,14 @@ function calc(){
   ["kv","kd"].forEach(id=>$(id).addEventListener("input",conv));$("ku").addEventListener("change",conv);conv();
 }
 calc();
+}
+</script>
+<script>
+{
+const sp=document.getElementById("splash");
+let seen=false;try{seen=sessionStorage.getItem("portada")==="1";sessionStorage.setItem("portada","1")}catch(e){}
+const hide=()=>{if(!sp.classList.contains("out")){sp.classList.add("out");setTimeout(()=>sp.hidden=true,600)}};
+if(seen){sp.hidden=true}else{setTimeout(hide,2000);sp.addEventListener("click",hide);document.addEventListener("keydown",hide,{once:true})}
 }
 </script>
 </body>
