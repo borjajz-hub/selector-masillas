@@ -516,7 +516,7 @@ function render(){
 f.addEventListener("change",()=>{pick=null;render()});
 f.addEventListener("submit",e=>e.preventDefault());
 render();
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{}))}
 </script>
 <script>
 {
@@ -825,7 +825,7 @@ calc();
 <script>
 {
 const sp=document.getElementById("splash");
-let seen=false;try{seen=sessionStorage.getItem("portada")==="1";sessionStorage.setItem("portada","1")}catch(e){}
+const seen=false; // la portada sale cada vez que se abre la app
 const hide=()=>{if(!sp.classList.contains("out")){sp.classList.add("out");setTimeout(()=>sp.hidden=true,600)}};
 const go=document.getElementById("go");
 if(seen){sp.hidden=true}else{go.addEventListener("click",hide)}
