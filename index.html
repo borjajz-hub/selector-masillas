@@ -195,7 +195,7 @@ td.num{text-align:right;white-space:nowrap}
 @media (prefers-reduced-motion:no-preference){.ill .pan{animation:weigh 2.8s ease-in-out infinite;transform-box:view-box;transform-origin:60px 40px}}
 @keyframes weigh{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
 /* Portada: las capas de una reparación se apilan, aparece el título y se entra con «Continuar» */
-.splash{position:fixed;inset:0;z-index:50;background:#1d2328;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;padding:32px 24px;text-align:center;overflow-y:auto;transition:opacity .5s ease,visibility .5s}
+.splash{position:fixed;inset:0;z-index:50;background:#1d2328;color:#fff;display:flex;flex-direction:column;justify-content:safe center;align-items:center;gap:18px;padding:32px 24px;text-align:center;overflow-y:auto;transition:opacity .5s ease,visibility .5s}
 .splash .cont{margin-top:18px;min-height:48px;padding:10px 28px;border:0;border-radius:999px;background:#f08d33;color:#1a1208;font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:.02em;cursor:pointer;transition:transform .15s,background-color .15s}
 .splash .cont:hover{background:#f6a352}.splash .cont:active{transform:scale(.96)}
 .splash .cont:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -217,6 +217,16 @@ td.num{text-align:right;white-space:nowrap}
 .credit{max-width:1280px;margin:0 auto;padding:0 24px 28px;color:var(--muted);font-size:13px}
 .credit b{color:var(--ink);font-weight:600}
 @media (max-width:900px){.credit{padding:0 16px 24px}}
+.splash .sbtns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-top:18px}
+.splash .sbtns .cont{margin-top:0}
+.splash .avb{min-height:48px;padding:10px 22px;border:1.5px solid #9aa5ad;border-radius:999px;background:transparent;color:#fff;font-family:var(--display);font-size:20px;font-weight:600;cursor:pointer;transition:border-color .15s,background-color .15s}
+.splash .avb:hover,.splash .avb[aria-expanded="true"]{border-color:#fff;background:rgba(255,255,255,.08)}
+.splash .avb:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.splash .aviso{max-width:520px;text-align:left;background:#262d32;border:1px solid #333c42;border-left:5px solid #f08d33;border-radius:10px;padding:14px 18px;font-size:15px;color:#e7ebee}
+.splash .aviso h2{font-family:var(--display);font-size:22px;margin:0 0 6px;font-weight:700}
+.splash .aviso p{margin:0 0 8px}.splash .aviso p:last-child{margin:0}
+.splash .aviso a{color:#f6a352;font-weight:600;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:no-preference){.splash .avb{animation:rise .5s 1.1s cubic-bezier(.2,.7,.2,1) both}.splash .aviso{animation:rise .3s cubic-bezier(.2,.7,.2,1) both}}
 </style>
 </head>
 <body>
@@ -225,7 +235,12 @@ td.num{text-align:right;white-space:nowrap}
   <h1>Capa a capa</h1>
   <p class="tag">Masillas, aparejos e imprimaciones del taller, según sus fichas técnicas</p>
   <p class="by">Hecha por <b>Borjajz</b> con ayuda de <b>Claude</b>, para mis alumnos y no tan alumnos</p>
-  <button type="button" class="cont" id="go">Continuar →</button>
+  <div class="sbtns"><button type="button" class="cont" id="go">Continuar →</button><button type="button" class="avb" id="avb" aria-expanded="false" aria-controls="aviso">Aviso</button></div>
+  <section class="aviso" id="aviso" hidden>
+   <h2>Aviso</h2>
+   <p>Los datos que da esta aplicación están basados en las <b>fichas técnicas de los productos</b> (TDS) de cada fabricante. Antes de aplicar cualquier producto, consulta siempre su ficha técnica, su ficha de seguridad y la etiqueta del envase. Los consejos marcados como «buena práctica de taller» no vienen en las fichas.</p>
+   <p><b>¿Quieres colaborar?</b> Si tienes fichas técnicas de masillas, aparejos, imprimaciones u otros productos, envíamelas a <a href="mailto:bjerez@zubicnc.es?subject=Fichas%20t%C3%A9cnicas%20para%20Capa%20a%20capa">bjerez@zubicnc.es</a> y las iré añadiendo.</p>
+  </section>
 </div>
 <header>
   <a class="back" href="#" id="back" hidden>← Inicio</a>
@@ -827,7 +842,8 @@ calc();
 const sp=document.getElementById("splash");
 const seen=false; // la portada sale cada vez que se abre la app
 const hide=()=>{if(!sp.classList.contains("out")){sp.classList.add("out");setTimeout(()=>sp.hidden=true,600)}};
-const go=document.getElementById("go");
+const go=document.getElementById("go"),avb=document.getElementById("avb"),av=document.getElementById("aviso");
+avb.addEventListener("click",()=>{const open=av.hidden;av.hidden=!open;avb.setAttribute("aria-expanded",String(open));if(open)av.scrollIntoView({block:"nearest",behavior:"smooth"})});
 if(seen){sp.hidden=true}else{go.addEventListener("click",hide)}
 }
 </script>
