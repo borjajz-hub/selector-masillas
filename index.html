@@ -137,6 +137,51 @@ a.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wide{grid-column:1/-1}
 .tbl .pill{white-space:nowrap}
 .calc select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit}
+/* Animaciones: entrada escalonada de tarjetas, ilustración de cada sección, cambio de vista suave,
+   la recomendación "salta" solo cuando cambia el producto, y la barra de capas de la reparación. */
+.sec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;position:relative;overflow:hidden}
+.sec .txt{min-width:0}
+.sec svg.ill{width:140px;height:112px;color:var(--c);flex:none}
+@media (max-width:420px){.sec svg.ill{width:84px;height:70px}.sec h2{font-size:32px}}
+.layers{display:flex;height:10px;border-radius:999px;overflow:hidden;margin:14px 0 2px;max-width:520px;background:var(--chip)}
+.layers span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin:6px 0 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chips label{transition:background-color .15s,border-color .15s,color .15s,transform .12s}
+.chips label:active{transform:scale(.94)}
+.sec{transition:transform .22s cubic-bezier(.2,.7,.2,1),box-shadow .22s}
+@media (hover:hover){.sec:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(20,30,40,.12)}}
+.alt{transition:transform .2s,border-color .2s}
+@media (hover:hover){.alt:hover{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:no-preference){
+ .sec{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+ .sec:nth-child(2){animation-delay:.08s}.sec:nth-child(3){animation-delay:.16s}
+ .layers span{animation:grow .9s cubic-bezier(.2,.7,.2,1) both;transform-origin:left}
+ .layers span:nth-child(2){animation-delay:.15s}.layers span:nth-child(3){animation-delay:.3s}.layers span:nth-child(4){animation-delay:.45s}.layers span:nth-child(5){animation-delay:.6s}
+ .enter{animation:fade .35s ease both}
+ .enter form.panel{animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
+ .pop{animation:pop .5s cubic-bezier(.2,.7,.2,1) both}
+ .pop .stat{animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
+ .pop .stat:nth-child(2){animation-delay:.05s}.pop .stat:nth-child(3){animation-delay:.1s}.pop .stat:nth-child(4){animation-delay:.15s}
+ .pop ol.steps li{animation:rise .4s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 40ms + .15s)}
+ .tick{animation:tick .35s ease}
+ /* ilustraciones */
+ .ill .spat{animation:spread 3.2s ease-in-out infinite;transform-box:view-box}
+ .ill .fill{animation:fillin 3.2s ease-in-out infinite;transform-origin:60px 62px;transform-box:view-box}
+ .ill .mist circle{animation:mist 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+ .ill .mist circle:nth-child(2){animation-delay:.3s}.ill .mist circle:nth-child(3){animation-delay:.6s}.ill .mist circle:nth-child(4){animation-delay:.9s}.ill .mist circle:nth-child(5){animation-delay:1.2s}
+ .ill .lay{animation:drop .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:.4s}
+ .ill .lay:nth-of-type(3){animation-delay:.7s}.ill .lay:nth-of-type(4){animation-delay:1s}
+}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pop{0%{opacity:.3;transform:translateY(10px) scale(.985)}100%{opacity:1;transform:none}}
+@keyframes tick{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes spread{0%,100%{transform:translate(-14px,0) rotate(-8deg)}50%{transform:translate(16px,0) rotate(-8deg)}}
+@keyframes fillin{0%,100%{transform:scaleX(.55)}50%{transform:scaleX(1)}}
+@keyframes mist{0%{opacity:0;transform:translate(0,0) scale(.4)}25%{opacity:.85}100%{opacity:0;transform:translate(34px,0) scale(1.5)}}
+@keyframes drop{0%{opacity:0;transform:translateY(-18px)}100%{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -144,11 +189,12 @@ a.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   <a class="back" href="#" id="back" hidden>← Inicio</a>
   <h1 id="ttl">Masillas, aparejos e imprimaciones</h1>
   <p id="sub">Elige qué vas a preparar. Cada selector responde con los datos de las fichas técnicas (TDS) de los productos; antes de aplicar, revisa siempre la ficha de seguridad y la etiqueta del envase.</p>
+  <div id="capas"><div class="layers" role="img" aria-label="Capas de una reparación: metal, imprimación, masilla, aparejo y pintura"><span style="flex:3;background:#8a949b"></span><span style="flex:1;background:#a4473a"></span><span style="flex:3;background:#d9771b"></span><span style="flex:2;background:#4f6d86"></span><span style="flex:2;background:#1d2328"></span></div><div class="legend"><span><i style="background:#8a949b"></i>Metal</span><span><i style="background:#a4473a"></i>Imprimación</span><span><i style="background:#d9771b"></i>Masilla</span><span><i style="background:#4f6d86"></i>Aparejo</span><span><i style="background:#1d2328;outline:1px solid #8a949b"></i>Pintura</span></div></div>
 </header>
 <div class="home" id="v-home">
-  <a class="panel sec" href="#masillas" style="--c:#d9771b"><h2>Masillas</h2><p>Qué masilla usar según el soporte, el daño y la temperatura. Fichas de Roberlo, SINNEK y 3B.</p><span class="go">Abrir →</span></a>
-  <a class="panel sec" href="#aparejos" style="--c:#4f6d86"><h2>Aparejos</h2><p>Preparación, tono VG, mezcla, catalizador y secado del aparejo del taller: PPG Value-Pro SpeedPrimer blanco y gris.</p><span class="go">Abrir →</span></a>
-  <a class="panel sec" href="#imprimaciones" style="--c:#a4473a"><h2>Imprimaciones</h2><p>Fondo epoxi C-POX Primer FA del taller: soportes, mezcla, dilución y secado. La de plásticos, pendiente de ficha.</p><span class="go">Abrir →</span></a>
+  <a class="panel sec" href="#masillas" style="--c:#d9771b"><div class="txt"><h2>Masillas</h2><p>Qué masilla usar según el soporte, el daño y la temperatura. Fichas de Roberlo, SINNEK y 3B.</p><span class="go">Abrir →</span></div><svg class="ill" viewBox="0 0 120 96" aria-hidden="true"><rect x="6" y="58" width="108" height="26" rx="4" fill="currentColor" opacity=".14"/><path d="M6 58h30q24 14 48 0h30" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/><rect class="fill" x="34" y="56" width="52" height="7" rx="3.5" fill="currentColor"/><g class="spat"><path d="M44 52l32 0 4-6-36 0z" fill="currentColor" opacity=".9"/><rect x="56" y="20" width="8" height="28" rx="3" fill="currentColor" opacity=".55" transform="rotate(18 60 46)"/></g></svg></a>
+  <a class="panel sec" href="#aparejos" style="--c:#4f6d86"><div class="txt"><h2>Aparejos</h2><p>Preparación, tono VG, mezcla, catalizador y secado del aparejo del taller: PPG Value-Pro SpeedPrimer blanco y gris.</p><span class="go">Abrir →</span></div><svg class="ill" viewBox="0 0 120 96" aria-hidden="true"><path d="M14 30h34l6 6v8l-6 6H34v26h-12V50h-8z" fill="currentColor" opacity=".85"/><rect x="26" y="14" width="16" height="16" rx="3" fill="currentColor" opacity=".45"/><rect x="54" y="38" width="10" height="4" rx="2" fill="currentColor"/><g class="mist" fill="currentColor"><circle cx="72" cy="40" r="5" opacity=".5"/><circle cx="74" cy="34" r="4" opacity=".4"/><circle cx="75" cy="46" r="4" opacity=".4"/><circle cx="73" cy="38" r="6" opacity=".3"/><circle cx="76" cy="42" r="5" opacity=".35"/></g></svg></a>
+  <a class="panel sec" href="#imprimaciones" style="--c:#a4473a"><div class="txt"><h2>Imprimaciones</h2><p>Fondo epoxi C-POX Primer FA del taller: soportes, mezcla, dilución y secado. La de plásticos, pendiente de ficha.</p><span class="go">Abrir →</span></div><svg class="ill" viewBox="0 0 120 96" aria-hidden="true"><rect x="10" y="66" width="100" height="16" rx="3" fill="currentColor" opacity=".22"/><rect class="lay" x="10" y="56" width="100" height="10" rx="2" fill="currentColor"/><rect class="lay" x="10" y="44" width="100" height="12" rx="2" fill="currentColor" opacity=".55"/><rect class="lay" x="10" y="32" width="100" height="12" rx="2" fill="currentColor" opacity=".3"/></svg></a>
 </div>
 <main id="v-masillas" hidden>
 <form class="panel" id="f" autocomplete="off"></form>
@@ -526,6 +572,8 @@ function show(){
   document.getElementById("ttl").textContent=HEAD[k][0];
   const sub=document.getElementById("sub");sub.textContent=HEAD[k][1];sub.hidden=!HEAD[k][1];
   document.body.dataset.sec=k||"home";
+  document.getElementById("capas").hidden=k!=="";
+  const vis=document.getElementById(k?"v-"+k:"v-home");vis.classList.remove("enter");void vis.offsetWidth;vis.classList.add("enter");
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",show);
@@ -608,6 +656,21 @@ function renderI(){
 fi.addEventListener("change",renderI);
 fi.addEventListener("submit",e=>e.preventDefault());
 renderI();
+}
+</script>
+<script>
+{
+const last={},lastV={};
+const watch=id=>{const el=document.getElementById(id);if(!el)return;
+  const mo=new MutationObserver(()=>{const top=el.querySelector(".top");if(!top)return;
+    const name=(top.querySelector("h2")||{}).textContent||"";
+    if(last[id]!==undefined&&last[id]!==name){top.classList.add("pop");top.querySelectorAll("ol.steps li").forEach((li,i)=>li.style.setProperty("--i",i))}
+    else if(last[id]!==undefined){top.querySelectorAll(".stat .v").forEach((v,i)=>{const key=id+i;if(lastV[key]!==undefined&&lastV[key]!==v.textContent)v.classList.add("tick")})}
+    top.querySelectorAll(".stat .v").forEach((v,i)=>lastV[id+i]=v.textContent);
+    last[id]=name});
+  mo.observe(el,{childList:true});
+  const top=el.querySelector(".top");if(top){last[id]=(top.querySelector("h2")||{}).textContent||"";top.querySelectorAll(".stat .v").forEach((v,i)=>lastV[id+i]=v.textContent)}};
+["out","oa","oi"].forEach(watch);
 }
 </script>
 </body>
