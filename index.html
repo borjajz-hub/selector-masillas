@@ -184,6 +184,8 @@ body[data-sec="calculadora"]{--accent:#3d6e70;--accent-soft:#deeceb}
 .mixrow input,.mixrow select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-size:18px;font-variant-numeric:tabular-nums}
 .mixrow input:focus-visible,.mixrow select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .mixrow .colon{font-family:var(--display);font-size:26px;font-weight:700;padding-bottom:8px;color:var(--muted)}
+.mixrow .dil{display:flex;gap:6px}.mixrow .dil input{flex:1 1 auto;min-width:0}.mixrow .dil select{width:auto;flex:none}
+.calc .dsel{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 td.num{text-align:right;white-space:nowrap}
 .sec:nth-child(4){animation-delay:.24s}
 @keyframes weigh{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
@@ -351,13 +353,12 @@ td.num{text-align:right;white-space:nowrap}
 <form class="panel" id="fc" autocomplete="off">
  <fieldset><legend><span class="n">01</span>Producto</legend><p class="hint">Elige un producto para cargar su proporción de la ficha, o escribe la tuya.</p>
   <div class="chips" id="cpre"></div></fieldset>
- <fieldset><legend><span class="n">02</span>Proporción de la mezcla</legend><p class="hint">Como la pone la ficha o la etiqueta. Por ejemplo, 5:3 o 4:1:0,5. El diluyente puedes darlo en partes o en % sobre producto + catalizador; déjalo vacío si no lleva.</p>
+ <fieldset><legend><span class="n">02</span>Proporción de la mezcla</legend><p class="hint">Como la pone la ficha o la etiqueta. Por ejemplo, 5:3 o 4:1:0,5. El diluyente puedes darlo en partes o en % sobre producto + catalizador: elígelo en el desplegable de su casilla. Déjalo vacío si no lleva.</p>
   <div class="mixrow">
    <label>Producto<input id="cp1" type="text" inputmode="decimal" value="5"></label><span class="colon">:</span>
    <label>Catalizador<input id="cp2" type="text" inputmode="decimal" value="3"></label><span class="colon">:</span>
-   <label>Diluyente<input id="cp3" type="text" inputmode="decimal" value="" placeholder="—"></label>
+   <label>Diluyente<span class="dil"><input id="cp3" type="text" inputmode="decimal" value="" placeholder="—"><select id="cdu" aria-label="El diluyente va en"><option value="parts">partes</option><option value="pct">%</option></select></span></label>
   </div>
-  <div class="chips" style="margin-top:10px"><input type="radio" name="cdil" id="cdil-parts" value="parts" checked><label for="cdil-parts">Diluyente en partes</label><input type="radio" name="cdil" id="cdil-pct" value="pct"><label for="cdil-pct">Diluyente en %</label></div>
   <div class="chips" style="margin-top:10px"><input type="radio" name="cbase" id="cb-v" value="v" checked><label for="cb-v">En volumen</label><input type="radio" name="cbase" id="cb-p" value="p"><label for="cb-p">En peso</label></div>
  </fieldset>
  <fieldset><legend><span class="n">03</span>¿Cuánta mezcla quieres preparar?</legend>
@@ -643,6 +644,7 @@ fa.innerHTML=AQ.map((q,i)=>`<fieldset><legend><span class="n">${String(i+1).padS
 function st(){const s={};AQ.forEach(q=>{if(q.multi)s[q.k]=[...fa.querySelectorAll(`input[name=a-${q.k}]:checked`)].map(x=>x.value);else s[q.k]=(fa.querySelector(`input[name=a-${q.k}]:checked`)||{}).value});return s}
 const num=x=>x.toLocaleString("es-ES",{maximumFractionDigits:1});
 
+let aDu="q";
 function renderA(){
   const s=st(),z=s.zona||[];
   const why=[],neg=[],prep=[],ban=[];
@@ -684,7 +686,7 @@ function renderA(){
     <div class="stat"><div class="k">Viscosidad</div><div class="v">32-38 s</div><div class="s">copa DIN 4 a 20 ºC</div></div>
     <div class="stat"><div class="k">Lijar a las</div><div class="v">${sec.v}</div><div class="s">${sec.s}${s.sec==="ir"?"":` · VP315-${hk}`}</div></div>
    </div>
-   <div class="calc"><label for="ag">Aparejo que vas a preparar</label><input id="ag" type="number" min="1" step="1" value="200" inputmode="numeric"><select id="au" aria-label="Unidad"><option value="g">g (peso)</option><option value="ml">ml (volumen)</option></select><span aria-hidden="true">→</span><span>Endurecedor: <output id="ah"></output> · Diluyente: <output id="ad"></output></span></div>
+   <div class="calc"><label for="ag">Aparejo que vas a preparar</label><input id="ag" type="number" min="1" step="1" value="200" inputmode="numeric"><select id="au" aria-label="Unidad"><option value="g">g (peso)</option><option value="ml">ml (volumen)</option></select><span aria-hidden="true">→</span><span>Endurecedor: <output id="ah"></output></span><span class="dsel">· Diluyente en <select id="adu" aria-label="Diluyente en"><option value="q">g / ml</option><option value="pct"${aDu==="pct"?" selected":""}>%</option></select>: <output id="ad"></output></span></div>
    <p class="hint" id="avg" style="margin-top:8px"></p>
    <h3>Endurecedor y diluyente según la temperatura</h3>
    <div class="tbl"><table><thead><tr><th>Endurecedor</th><th>Rango</th><th>Al aire 20 ºC</th><th>Horno 60 ºC</th></tr></thead><tbody>${Object.entries(HARD).map(([k,v])=>`<tr><td class="${k===hk?"hl":""}">VP315-${k} ${v.n}</td><td class="${k===hk?"hl":""}">${v.r}</td><td class="${k===hk?"hl":""}">${v.aire}</td><td class="${k===hk?"hl":""}">${v.horno}</td></tr>`).join("")}</tbody></table></div>
@@ -713,8 +715,9 @@ function renderA(){
   const upd=()=>{const m=parseFloat(ag.value)||0,u=au.value;
     if(u==="g"){document.getElementById("ah").textContent=num(m*.15)+" g";document.getElementById("ad").textContent=num(m*.135)+" g"}
     else{document.getElementById("ah").textContent=num(m/4)+" ml";document.getElementById("ad").textContent=num(m/8)+"-"+num(m/4)+" ml"}
+    if(aDu==="pct")document.getElementById("ad").textContent=u==="g"?num(13.5/115*100)+" % sobre aparejo + endurecedor (en peso)":"10-20 % sobre aparejo + endurecedor (en volumen)";
     document.getElementById("avg").textContent=vg&&vg.mix.length>1?`Para ${vg.t}, de esos ${num(m)} ${u}: ${vg.mix.map(x=>num(m*x[1]/100)+" "+u+" de "+x[0]).join(" y ")}${u==="ml"?" (la ficha da la proporción en peso; en volumen es aproximado)":""}.`:""};
-  ag.addEventListener("input",upd);au.addEventListener("change",upd);upd();
+  ag.addEventListener("input",upd);au.addEventListener("change",upd);const adu=document.getElementById("adu");adu.addEventListener("change",()=>{aDu=adu.value;upd()});upd();
 }
 fa.addEventListener("change",renderA);
 fa.addEventListener("submit",e=>e.preventDefault());
@@ -759,6 +762,7 @@ const fi=document.getElementById("fi"),oi=document.getElementById("oi");
 fi.innerHTML=IQ.map((q,i)=>`<fieldset><legend><span class="n">${String(i+1).padStart(2,"0")}</span>${q.t}</legend>${q.h?`<p class="hint">${q.h}</p>`:""}<div class="chips">${q.o.map(([v,l])=>{const id=`i-${q.k}-${v}`;const chk=q.multi?q.d.includes(v):q.d===v;return `<input type="${q.multi?"checkbox":"radio"}" name="i-${q.k}" id="${id}" value="${v}" ${chk?"checked":""}><label for="${id}">${l}</label>`}).join("")}</div></fieldset>`).join("");
 function sti(){const s={};IQ.forEach(q=>{if(q.multi)s[q.k]=[...fi.querySelectorAll(`input[name=i-${q.k}]:checked`)].map(x=>x.value);else s[q.k]=(fi.querySelector(`input[name=i-${q.k}]:checked`)||{}).value});return s}
 const num=x=>x.toLocaleString("es-ES",{maximumFractionDigits:1});
+let iDu="q";
 function renderI(){
   const s=sti(),z=s.sup||[],M=MET[s.met];
   const why=[],neg=[],ban=[],prep=[];
@@ -789,7 +793,7 @@ function renderI(){
     <div class="stat"><div class="k">Repintar a las</div><div class="v">4 h</div><div class="s">mínimo, a 20 ºC y 30 µm</div></div>
     <div class="stat"><div class="k">Dilución</div><div class="v">${M.dil[0]}-${M.dil[1]} %</div><div class="s">con 7Q-100 C-Pox Thinner</div></div>
    </div>
-   <div class="calc"><label for="ir">Resin 7K-587 que vas a usar</label><input id="ir" type="number" min="1" step="1" value="100" inputmode="numeric"> ml <span aria-hidden="true">→</span><span>Cure 7K-588: <output id="ic"></output> · Diluyente: <output id="id"></output></span></div>
+   <div class="calc"><label for="ir">Resin 7K-587 que vas a usar</label><input id="ir" type="number" min="1" step="1" value="100" inputmode="numeric"> ml <span aria-hidden="true">→</span><span>Cure 7K-588: <output id="ic"></output></span><span class="dsel">· Diluyente en <select id="idu" aria-label="Diluyente en"><option value="q">ml</option><option value="pct"${iDu==="pct"?" selected":""}>%</option></select>: <output id="id"></output></span></div>
    <h3>Secado a 20 ºC y 30 µm</h3>
    <div class="tbl"><table><tbody><tr><td>Al tacto</td><td>2 h</td></tr><tr><td>En profundidad</td><td>4 h</td></tr><tr><td>Repintado</td><td>mínimo 4 h · máximo prolongado</td></tr></tbody></table></div>
    <p class="hint">Los tiempos dependen de la temperatura del aire y del soporte y de la ventilación. Si pasa mucho tiempo antes de repintar, la ficha pide dar rugosidad a la capa.</p>
@@ -812,8 +816,8 @@ function renderI(){
   <p class="foot">Fuente: ficha técnica CIN C-POX Primer FA 7K-587 + 7K-588 (revisión septiembre 2023).</p>`;
   oi.innerHTML=h;
   const ir=document.getElementById("ir");
-  const upd=()=>{const m=parseFloat(ir.value)||0;document.getElementById("ic").textContent=num(m/4)+" ml";const t=m*1.25;document.getElementById("id").textContent=M.dil[0]===M.dil[1]?"—":`${num(t*M.dil[0]/100)}-${num(t*M.dil[1]/100)} ml`};
-  ir.addEventListener("input",upd);upd();
+  const upd=()=>{const m=parseFloat(ir.value)||0;document.getElementById("ic").textContent=num(m/4)+" ml";const t=m*1.25;document.getElementById("id").textContent=M.dil[0]===M.dil[1]?"—":iDu==="pct"?`${M.dil[0]}-${M.dil[1]} % sobre resin + cure (en volumen)`:`${num(t*M.dil[0]/100)}-${num(t*M.dil[1]/100)} ml`};
+  ir.addEventListener("input",upd);const idu=document.getElementById("idu");idu.addEventListener("change",()=>{iDu=idu.value;upd()});upd();
 }
 fi.addEventListener("change",renderI);
 fi.addEventListener("submit",e=>e.preventDefault());
@@ -852,14 +856,14 @@ const f1=(x,d=1)=>x.toLocaleString("es-ES",{maximumFractionDigits:d,minimumFract
 const NAMES=["Producto","Catalizador","Diluyente"];
 const DEF="1,0";
 fc.addEventListener("change",e=>{
-  if(e.target.name==="cpre"){const p=PRE.find(x=>x.id===e.target.value);if(p&&p.p){p.p.forEach((v,i)=>$("cp"+(i+1)).value=v===""?"":String(v).replace(".",","));$("cb-"+p.b).checked=true;$("cdil-parts").checked=true;
+  if(e.target.name==="cpre"){const p=PRE.find(x=>x.id===e.target.value);if(p&&p.p){p.p.forEach((v,i)=>$("cp"+(i+1)).value=v===""?"":String(v).replace(".",","));$("cb-"+p.b).checked=true;$("cdu").value="parts";
     if(p.id==="cpox"){$("cd1").value="1,4";$("cd2").value="1,4"}else{[1,2,3].forEach(i=>$("cd"+i).value=DEF)}}}
   calc()});
 fc.addEventListener("input",e=>{if(e.target.id&&/^c(p|b)/.test(e.target.id)&&e.target.type!=="radio")$("cpre-custom").checked=true;calc()});
 fc.addEventListener("submit",e=>e.preventDefault());
 function calc(){
   const parts=[1,2,3].map(i=>rd($("cp"+i).value));
-  const dPct=fc.querySelector("input[name=cdil]:checked").value==="pct";
+  const dPct=$("cdu").value==="pct";
   const abP=[0,1].filter(i=>isFinite(parts[i])&&parts[i]>0).reduce((a,i)=>a+parts[i],0);
   const dIn=parts[2];
   if(dPct&&isFinite(dIn))parts[2]=abP*dIn/100;
