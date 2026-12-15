@@ -351,12 +351,13 @@ td.num{text-align:right;white-space:nowrap}
 <form class="panel" id="fc" autocomplete="off">
  <fieldset><legend><span class="n">01</span>Producto</legend><p class="hint">Elige un producto para cargar su proporción de la ficha, o escribe la tuya.</p>
   <div class="chips" id="cpre"></div></fieldset>
- <fieldset><legend><span class="n">02</span>Proporción de la mezcla</legend><p class="hint">Como la pone la ficha o la etiqueta. Por ejemplo, 5:3 o 4:1:0,5. Deja el diluyente vacío si no lleva.</p>
+ <fieldset><legend><span class="n">02</span>Proporción de la mezcla</legend><p class="hint">Como la pone la ficha o la etiqueta. Por ejemplo, 5:3 o 4:1:0,5. El diluyente puedes darlo en partes o en % sobre producto + catalizador; déjalo vacío si no lleva.</p>
   <div class="mixrow">
    <label>Producto<input id="cp1" type="text" inputmode="decimal" value="5"></label><span class="colon">:</span>
    <label>Catalizador<input id="cp2" type="text" inputmode="decimal" value="3"></label><span class="colon">:</span>
    <label>Diluyente<input id="cp3" type="text" inputmode="decimal" value="" placeholder="—"></label>
   </div>
+  <div class="chips" style="margin-top:10px"><input type="radio" name="cdil" id="cdil-parts" value="parts" checked><label for="cdil-parts">Diluyente en partes</label><input type="radio" name="cdil" id="cdil-pct" value="pct"><label for="cdil-pct">Diluyente en %</label></div>
   <div class="chips" style="margin-top:10px"><input type="radio" name="cbase" id="cb-v" value="v" checked><label for="cb-v">En volumen</label><input type="radio" name="cbase" id="cb-p" value="p"><label for="cb-p">En peso</label></div>
  </fieldset>
  <fieldset><legend><span class="n">03</span>¿Cuánta mezcla quieres preparar?</legend>
@@ -851,13 +852,17 @@ const f1=(x,d=1)=>x.toLocaleString("es-ES",{maximumFractionDigits:d,minimumFract
 const NAMES=["Producto","Catalizador","Diluyente"];
 const DEF="1,0";
 fc.addEventListener("change",e=>{
-  if(e.target.name==="cpre"){const p=PRE.find(x=>x.id===e.target.value);if(p&&p.p){p.p.forEach((v,i)=>$("cp"+(i+1)).value=v===""?"":String(v).replace(".",","));$("cb-"+p.b).checked=true;
+  if(e.target.name==="cpre"){const p=PRE.find(x=>x.id===e.target.value);if(p&&p.p){p.p.forEach((v,i)=>$("cp"+(i+1)).value=v===""?"":String(v).replace(".",","));$("cb-"+p.b).checked=true;$("cdil-parts").checked=true;
     if(p.id==="cpox"){$("cd1").value="1,4";$("cd2").value="1,4"}else{[1,2,3].forEach(i=>$("cd"+i).value=DEF)}}}
   calc()});
 fc.addEventListener("input",e=>{if(e.target.id&&/^c(p|b)/.test(e.target.id)&&e.target.type!=="radio")$("cpre-custom").checked=true;calc()});
 fc.addEventListener("submit",e=>e.preventDefault());
 function calc(){
   const parts=[1,2,3].map(i=>rd($("cp"+i).value));
+  const dPct=fc.querySelector("input[name=cdil]:checked").value==="pct";
+  const abP=[0,1].filter(i=>isFinite(parts[i])&&parts[i]>0).reduce((a,i)=>a+parts[i],0);
+  const dIn=parts[2];
+  if(dPct&&isFinite(dIn))parts[2]=abP*dIn/100;
   const dens=[1,2,3].map(i=>rd($("cd"+i).value));
   const base=fc.querySelector("input[name=cbase]:checked").value;
   const Q0=rd($("cq").value),u=$("cu").value;
@@ -879,18 +884,20 @@ function calc(){
   const mT=idx.reduce((a,i)=>a+m[i],0),vT=idx.reduce((a,i)=>a+v[i],0);
   const cell=(x,unit,ap)=>`<td class="num${ap?"":" hl"}">${ap?"≈ ":""}${f1(x)} ${unit}</td>`;
   const pct=i=>f1(parts[i]/sumP*100)+" %";
-  const ratioTxt=idx.map(i=>f1(parts[i],2)).join(" : ");
+  const dOver=()=>f1(parts[2]/abP*100)+" % sobre producto + catalizador";
+  const partTxt=i=>i===2&&dPct?f1(dIn,2)+" %":f1(parts[i],2);
+  const ratioTxt=idx.map(partTxt).join(" : ");
   let h="";
   if(convert&&defD)h+=`<div class="banner warn"><div><b>Resultado aproximado.</b> La proporción va en ${base==="v"?"volumen":"peso"} y quieres preparar en ${isMass?"peso":"volumen"}: para convertir hacen falta las densidades de cada componente, y estás usando 1,0 g/ml. Si las conoces, escríbelas abajo.</div></div>`;
   h+=`<article class="panel top">
    <div class="eyebrow">Calculadora de mezcla</div>
    <h2>${f1(Q0,2)} ${u==="l"?"L":u}<small>${ratioTxt} en ${base==="v"?"volumen":"peso"}</small></h2>
    ${pre&&pre.src?`<p class="fam">${pre.src}</p>`:`<p class="fam">Proporción escrita a mano. Comprueba que es la de la ficha técnica del producto.</p>`}
-   <div class="stats">${idx.map(i=>`<div class="stat"><div class="k">${NAMES[i]}</div><div class="v">${base==="v"&&isMass||base==="p"&&isMass?(convert?"≈ ":"")+f1(m[i])+" g":(convert?"≈ ":"")+f1(v[i])+" ml"}</div><div class="s">${pct(i)} de la mezcla en ${base==="v"?"volumen":"peso"}</div></div>`).join("")}</div>
+   <div class="stats">${idx.map(i=>`<div class="stat"><div class="k">${NAMES[i]}</div><div class="v">${base==="v"&&isMass||base==="p"&&isMass?(convert?"≈ ":"")+f1(m[i])+" g":(convert?"≈ ":"")+f1(v[i])+" ml"}</div><div class="s">${i===2?dOver()+" · "+pct(i)+" del total":pct(i)+" de la mezcla"} en ${base==="v"?"volumen":"peso"}${i===2&&!(base==="v"&&isMass||base==="p"&&isMass)?" · "+(convert?"≈ ":"")+f1(m[i])+" g":""}</div></div>`).join("")}</div>
    <h3>Peso y volumen de cada componente</h3>
    <div class="tbl"><table><thead><tr><th>Componente</th><th>Partes</th><th>Peso</th><th>Volumen</th></tr></thead><tbody>
-   ${idx.map(i=>`<tr><td>${NAMES[i]}</td><td>${f1(parts[i],2)}</td>${cell(m[i],"g",approxCol==="m")}${cell(v[i],"ml",approxCol==="v")}</tr>`).join("")}
-   <tr><td><b>Total</b></td><td>${f1(sumP,2)}</td>${cell(mT,"g",approxCol==="m"&&!isMass)}${cell(vT,"ml",approxCol==="v"&&isMass)}</tr>
+   ${idx.map(i=>`<tr><td>${NAMES[i]}</td><td>${partTxt(i)}</td>${cell(m[i],"g",approxCol==="m")}${cell(v[i],"ml",approxCol==="v")}</tr>`).join("")}
+   <tr><td><b>Total</b></td><td>${dPct&&idx.includes(2)?"":f1(sumP,2)}</td>${cell(mT,"g",approxCol==="m"&&!isMass)}${cell(vT,"ml",approxCol==="v"&&isMass)}</tr>
    </tbody></table></div>
    <p class="hint">La columna resaltada sale directa de la proporción; la marcada con ≈ se calcula con las densidades${defD?" (ahora 1,0 g/ml, solo orientativo)":""}.${pre&&pre.id==="cpox"?" Para la C-POX se usa 1,40 g/ml en los dos componentes porque la ficha no da la densidad de cada uno.":""}</p>
    <h3>Cómo pesar</h3><ol class="steps">
